@@ -1,0 +1,100 @@
+# TCL 55C725 (reports as "Smart TV Pro", device BeyondTV4), Android TV 11 (SDK 30),
+# build RP1A.200622.001 release-keys, software V8-R51MT02-LF1V903 (AR10), security patch 2024-03-05.
+# European firmware, shown on the TV as "TV+ OS 5.2.0". Turkey retail unit.
+# Same series as examples/tcl-65c725/: that list was the starting point and all 19 of its active
+# entries exist on this firmware.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-55c725/debloat.txt
+#          tools\disable.ps1 -TvHost <tv ip> examples\tcl-55c725\debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-55c725/debloat.txt
+#          tools\restore.ps1 -TvHost <tv ip> examples\tcl-55c725\debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.tvlauncher (TCL-skinned 7.7.15, the "TCL HOME" screen).
+# com.tcl.tv.tclhome_passive is not a launcher, it only feeds that screen. The restore.* and
+# build-and-install.* defaults are already correct for this TV (no arg needed).
+# Live TV app: com.tcl.tv (.TVActivity, the red "TV" tile). Set live_tv_package and hidden_apps to
+# it in launcher config.xml; the launcher's Inputs menu then lists HDMI 1-3, AV and Live TV.
+#
+# Applied in five batches on a real unit on 2026-10-19, checking Home, internet and the remote's
+# Input key (Kaynak Seçimi) after each batch. Then the launcher in this repo was installed and became
+# Home; the dock, grid, Inputs dropdown and app launches all worked.
+#
+# Build note (Windows): Android Studio now ships JDK 25 in its jbr folder, and Gradle 8.9 fails on it
+# with "Unsupported class file major version 69". Install JDK 17 (winget install Microsoft.OpenJDK.17)
+# and point JAVA_HOME at it before running launcher\build-and-install.ps1.
+#
+# Side effects seen:
+# - After the TCL batch, the stock launcher lost its top-right Inputs and TCL quick-menu icons (most
+#   likely com.tcl.partnercustomizer). The remote's Input key still opens the source menu, and the
+#   new launcher has its own Inputs pill.
+# - com.tcl.ui_mediaCenter removes "Medya oynatıcı" (USB media player/DLNA) from the source menu.
+#
+# DO NOT DISABLE on TCL (load-bearing, same as 65C725):
+# com.tcl.providers.config             # disabling this is reported to drop the Wi-Fi connection
+# com.tcl.initsetup                    # setup/provisioning, same Wi-Fi role
+# com.tcl.factory.view                 # factory wizard, same role
+# com.tcl.system.server                # remote-key plumbing
+# com.tcl.tcl_bt_rcu_service           # Bluetooth remote pairing
+# com.tcl.autopair                     # Bluetooth remote auto-pairing
+# com.tcl.tvinput                      # Live TV tuner + HDMI inputs
+# com.tcl.tv                           # Live TV app, source menu, HbbTV
+# com.tcl.settings                     # settings app
+# com.tcl.inputmethod.international    # keyboard
+# Left alone because their role is unclear: com.tvos (no components), com.tcl.xian.StartandroidService
+# (boot receivers only), com.tcl.common.shortcutmenu (quick-start config), com.tcl.micmanager.
+
+# TCL telemetry, promos and preload plumbing
+com.tcl.bi                             # TCL analytics (BI service, deviceinfo, ParamProvider)
+com.tcl.dashboard                      # TCL dashboard/promo backend
+com.tcl.esticker                       # sticker/emoji overlay
+com.tcl.partnercustomizer              # partner/customization channel; also the stock launcher's top-right icons
+com.tcl.useragreement                  # end-user agreement screen, done with it after setup
+com.tcl.messagebox                     # TCL message/promo box
+com.tcl.overseasappshow                # "recommended apps" showcase
+com.tcl.android.webview                # falls back to com.google.android.webview anyway
+android.autoinstalls.config.tcl.device # partner-app auto installer config
+
+# Google recommendation/attribution plumbing
+com.google.android.tvrecommendations   # recommendation rows; the "Google Play tarafından sunuluyor" sponsored row went with it
+com.google.android.partnersetup        # partner-app attribution (RLZ pings)
+com.google.android.feedback            # "send feedback" app
+com.google.android.onetimeinitializer  # one-time setup leftovers
+
+# Extras
+com.tcl.guard                          # TCL online support
+com.tcl.keyhelp                        # remote-key help overlays
+com.tcl.tv.tclhome_passive             # pushes TCL content to the stock home at boot
+com.google.android.syncadapters.calendar
+com.google.android.tungsten.setupwraith # Google first-run wizard, setup already done
+com.tcl.assistant                      # TCL voice assistant (Google Assistant/katniss kept)
+
+# Preloaded apps, off by choice on this unit
+com.google.android.play.games
+com.tcl.browser
+com.tcl.channelplus                    # TCL FAST channels
+com.tcl.gallery
+com.tcl.waterfall.overseas
+org.chromium.webview_shell
+
+# TCL services, off by choice on this unit
+com.tcl.usercenter                     # TCL account / phone binding
+com.tcl.ui_mediaCenter                 # USB media player + DLNA renderer; keep if you play files from USB
+com.tcl.t_solo                         # Bluetooth "Listen Alone" headphone mode; keep if you use it
+com.google.android.apps.nbu.smartconnect.tv # Google data saver / datameter
+
+# Kept on this unit by choice (comment shown for reference, not disabled):
+# com.google.android.katniss           # Google search/voice, mic button
+# com.google.android.tv.assistant      # Google Assistant
+# com.google.android.apps.mediashell   # Chromecast built-in
+# com.tcl.miracast                     # screen mirroring
+# com.tcl.MultiScreenInteraction_TV    # multi-screen casting framework (MagiConnect)
+# com.tcl.versionUpdateApp             # TCL OTA updater
+# com.google.android.videos            # Play Movies & TV
+# com.google.android.youtube.tvmusic   # YouTube Music
+#
+# Disabled by build-and-install.* after the new launcher took Home (restore.* re-enables it):
+# com.google.android.tvlauncher
+#
+# Already disabled when this unit arrived (UK Freeview bundle and others), left as-is:
+# uk.co.freeview.*, au.com.stan.and, tv.wuaki.apptv, com.tcl.notereminder, com.tcl.smartalexa
