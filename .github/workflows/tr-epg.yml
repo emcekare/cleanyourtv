@@ -1,0 +1,38 @@
+# Rebuilds the Turkish TV guide every morning and publishes it as tr.xml on the `epg` branch:
+#   https://raw.githubusercontent.com/emcekare/cleanyourtv/epg/tr.xml
+# Add that URL as an EPG source in TiviMate for the iptv-org Turkish playlist. See tools/epg/.
+name: Turkish EPG
+
+on:
+  schedule:
+    - cron: "17 2 * * *"   # 05:17 Turkey time, after epgshare01's overnight refresh
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tr-epg
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build guide
+        run: |
+          mkdir -p out
+          python3 -I tools/epg/build_tr_epg.py out/tr.xml
+
+      - name: Publish to the epg branch
+        run: |
+          cd out
+          git init -q -b epg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tr.xml
+          git commit -q -m "Turkish EPG $(date -u +%Y-%m-%d)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" epg
