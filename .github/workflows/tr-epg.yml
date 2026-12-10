@@ -1,6 +1,11 @@
 # Rebuilds the Turkish TV guide every morning and publishes it as tr.xml on the `epg` branch:
 #   https://raw.githubusercontent.com/emcekare/cleanyourtv/epg/tr.xml
-# Add that URL as an EPG source in TiviMate for the iptv-org Turkish playlist. See tools/epg/.
+# Add it as an EPG source in TiviMate for the iptv-org Turkish playlist. See tools/epg/.
+#
+# TiviMate 5.3.3 on a TCL 55C725 (Android TV 11) fails every HTTPS EPG source with "EPG
+# güncellenemedi", even though playlists load over HTTPS. Plain HTTP works, and GitHub only serves
+# HTTPS, so on that TV use the same file through raw.githack.com, which serves it over HTTP:
+#   http://raw.githack.com/emcekare/cleanyourtv/epg/tr.xml
 name: Turkish EPG
 
 on:
